@@ -1,5 +1,11 @@
 # Release Notes for Gift with Purchase
 
+## 5.1.2 - 2026-12-09
+
+### Changed
+
+- Gift rules no longer apply to orders that contain no shippable line item other than gifts (e.g. orders with only e-gift cards or services). An existing gift line item is removed when the last shippable item leaves the cart.
+
 ## 5.1.1 - 2026-03-12
 
 ### Fixed

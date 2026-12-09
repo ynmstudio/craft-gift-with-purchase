@@ -84,9 +84,12 @@ class GiftCart extends Component
             // Calculate non-gift subtotal
             $nonGiftSubtotal = $this->_calculateNonGiftSubtotal($lineItems);
 
+            // A gift is a physical item: no gift for orders with nothing else to ship
+            $hasShippableItems = $this->_hasShippableNonGiftItems($order, $lineItems);
+
             foreach ($rules as $rule) {
                 $giftLineItem = $this->_findGiftLineItem($lineItems, $rule);
-                $conditionsMet = $this->_matchesConditions($rule, $order, $nonGiftSubtotal, $lineItems);
+                $conditionsMet = $hasShippableItems && $this->_matchesConditions($rule, $order, $nonGiftSubtotal, $lineItems);
 
                 if ($conditionsMet && !$giftLineItem) {
                     // Conditions met, gift not in cart — should we add?
@@ -263,6 +266,23 @@ class GiftCart extends Component
             }
         }
         return $subtotal;
+    }
+
+    /**
+     * Whether the order contains a shippable line item that is not a gift.
+     */
+    private function _hasShippableNonGiftItems(Order $order, array $lineItems): bool
+    {
+        $purchasables = Commerce::getInstance()->getPurchasables();
+
+        foreach ($this->_getNonGiftLineItems($lineItems) as $lineItem) {
+            $purchasable = $lineItem->getPurchasable();
+            if ($purchasable && $purchasables->isPurchasableShippable($purchasable, $order)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
